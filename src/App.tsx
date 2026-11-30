@@ -15,15 +15,6 @@ function App() {
         <>
             <header className="app-header">
                 <Link to="/">Family Cookbook</Link>
-                {/* Only the editor sees this link; RequireEditor guards the page itself. */}
-                {profile?.role === 'editor' && (
-                    <Link to="/stats" className="header-link">Statistics</Link>
-                )}
-                {profile && (
-                    <span>
-                        Signed in as {profile.display_name} <button onClick={signOut}>Sign Out</button>
-                    </span>
-                )}
             </header>
 
             <main>
@@ -47,6 +38,12 @@ function App() {
                     <Route path="*" element={<p>Page not found.</p>} />
                 </Routes>
             </main>
+            {profile && (
+                <footer className='app-footer'>
+                    <p className='signed-user'>Signed in as {profile.display_name}</p>
+                    <button onClick={signOut} className='signout-button'>Sign Out</button>
+                </footer>
+            )}
         </>
     );
 }

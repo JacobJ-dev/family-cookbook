@@ -30,15 +30,23 @@ function RecipeListPage() {
     return (
         <div className="container">
             <h1>Recipes</h1>
-            {isEditor && <Link to="/recipes/new" className="button">New recipe</Link>}
+            {isEditor && (
+                <div className="editor-actions">
+                    <Link to="/recipes/new" className="button">+ Add Recipe</Link>
+                    <Link to="/stats" className="button button-secondary">Statistics</Link>
+                </div>
+            )}
             {recipes.length === 0 && <p>No recipes yet. Coming Soon!</p>}
 
-            <ul>
+            <ul className="recipe-grid">
                 {recipes.map((recipe) => (
                     <li key={recipe.id}>
-                        <Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link>
-                        {recipe.category && <p>{recipe.category}</p>}
-                        {recipe.description && <p>{recipe.description}</p>}
+                        <Link className="recipe-card" to={`/recipes/${recipe.id}`}>
+                            <div className="recipe-card-photo"></div>
+                            <h2 className="recipe-card-title">{recipe.title}</h2>
+                            {recipe.category && <p className="recipe-card-category">{recipe.category}</p>}
+                            {recipe.description && <p className="recipe-card-description">{recipe.description}</p>}
+                        </Link>
                     </li>
                 ))}
             </ul>
