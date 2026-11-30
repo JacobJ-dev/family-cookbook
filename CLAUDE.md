@@ -138,6 +138,8 @@ netlify/functions/keep-alive.mts  daily scheduled function that calls keep_alive
      - Still undecided (the developer's call, not blocking): whether Edit Recipe stays a filled primary button on desktop (it's editor-only and the loudest thing in the info column). Check the footer uses the same width/edges as `main` (it looked a few px inset).
      - Open notes for the developer: rename generic Figma layers (they become class names; e.g. the Save Review text layer is still called "Edit Recipe", and buttons are "Frame 1"/"Frame 3").
 
+10. Pre-launch features (added 2026-12-01, not yet scoped). The developer has a couple more features in mind before launch. **After the styling is done**, discuss each one: does it really need building before launch, and does it fit the time left before Christmas? Only then plan and build the ones that make the cut.
+
 **Deferred until after launch** (from milestone 5):
 - The "unsaved changes" warning on the edit page. react-router's `useBlocker` needs a *data router* (`createBrowserRouter`), and we use `<BrowserRouter>`.
 - A `<ListEditor>` component. Today the ingredient and step lists share functions in `RecipeEditPage` (`setItem/addItem/removeItem/moveUp/moveDown(list, ...)` with `list: 'ingredients' | 'steps'`).
