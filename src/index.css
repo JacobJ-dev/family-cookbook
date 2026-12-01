@@ -5,6 +5,7 @@
     --page-bg: #F7f3ec;
     --placeholder: #dde2d0;
     --accent: #606C38;
+    --accent-hover: #4B552C;
     --card-bg: #FFFFFF;
     --border: #666666;
 
@@ -83,6 +84,17 @@ main {
     font-size: 15px;
 }
 
+.editor-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Taller, lighter buttons in this row only (two classes beat .button alone). */
+.editor-actions .button {
+    padding: 16px 20px;
+    font-weight: 400;
+}
+
 .recipe-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
@@ -101,14 +113,37 @@ main {
     gap: 8px;
     border-radius: 8px;
     height: 100%;
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.15);
+    transition: 150ms ease;
 }
+
+
 
 .recipe-card h2,
 .recipe-card p {
     margin: 0;
 }
 
-.recipe-card-photo{
+.recipe-card-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.recipe-card-title {
+    font-size: 20px;
+}
+
+.recipe-card-category {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.recipe-card-description {
+    font-size: 16px;
+}
+
+.recipe-card-photo {
     background-color: var(--placeholder);
     height: 200px;
     border-radius: 8px;
@@ -118,7 +153,8 @@ main {
 .button {
     display: inline-block;
     padding: 0.6rem 1.2rem;
-    border: none;
+    /* Same colour as the background, so a .button-secondary outline doesn't change its size. */
+    border: 1px solid var(--accent);
     border-radius: 6px;
     background: var(--accent);
     color: var(--card-bg);
@@ -126,11 +162,20 @@ main {
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
+    transition: 150ms ease;
 }
 
 .button:disabled {
     opacity: 0.6;
     cursor: wait;
+}
+
+
+
+/* Outlined version, used together with .button: class="button button-secondary". */
+.button-secondary {
+    background-color: transparent;
+    color: var(--accent);
 }
 
 /* The recipe form: one labeled field per line, full width. */
@@ -249,6 +294,32 @@ main {
 .stats-table th:first-child,
 .stats-table td:first-child {
     text-align: left;
+}
+
+@media (hover: hover) {
+    .button:hover {
+        background-color: var(--accent-hover);
+        transform: translateY(-2px);
+    }
+
+    .button-secondary:hover {
+        background-color: var(--placeholder);
+    }
+}
+
+.recipe-card:active {
+    transform: scale(0.98);
+    box-shadow: 0 4px 6px 0 rgba(0, 0, 0, 0.15);
+}
+
+.button:active {
+    background-color: var(--accent-hover);
+    transform: translateY(0);
+    border-color: var(--accent-hover);
+}
+
+.button-secondary:active {
+    background-color: var(--placeholder);
 }
 
 @media (min-width: 768px) {

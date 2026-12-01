@@ -43,8 +43,10 @@ function RecipeListPage() {
                     <li key={recipe.id}>
                         <Link className="recipe-card" to={`/recipes/${recipe.id}`}>
                             <div className="recipe-card-photo"></div>
-                            <h2 className="recipe-card-title">{recipe.title}</h2>
-                            {recipe.category && <p className="recipe-card-category">{recipe.category}</p>}
+                            <div className="recipe-card-heading">
+                                <h2 className="recipe-card-title">{recipe.title}</h2>
+                                {recipe.category && <p className="recipe-card-category">{recipe.category}</p>}
+                            </div>
                             {recipe.description && <p className="recipe-card-description">{recipe.description}</p>}
                         </Link>
                     </li>
