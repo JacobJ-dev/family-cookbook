@@ -117,8 +117,6 @@ main {
     transition: 150ms ease;
 }
 
-
-
 .recipe-card h2,
 .recipe-card p {
     margin: 0;
@@ -178,12 +176,112 @@ main {
     cursor: wait;
 }
 
-
-
 /* Outlined version, used together with .button: class="button button-secondary". */
 .button-secondary {
     background-color: transparent;
     color: var(--accent);
+}
+
+/* Edit Recipe: pen icon and text side by side, vertically centred. */
+.recipe-edit .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-pen-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Styling for the details page */
+
+.recipe-page {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+/* Remove browser default margins, so the flex gaps are the only spacing. */
+.recipe-page h1,
+.recipe-page h2,
+.recipe-page p,
+.recipe-page ul,
+.recipe-page ol {
+    margin: 0;
+}
+
+.recipe-page h2 {
+    text-align: center;
+}
+
+.recipe-top {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.recipe-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+}
+
+.recipe-title {
+    text-align: center;
+}
+
+.recipe-facts {
+    display: flex;
+    gap: 10px;
+    font-size: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    color: var(--text-muted);
+}
+
+.recipe-description {
+    text-align: center;
+}
+
+.recipe-photo {
+    display: block;
+    width: 100%;
+    max-height: 250px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.recipe-photo-placeholder {
+    height: 250px;
+    border-radius: 8px;
+    background-color: var(--placeholder);
+    display: none;
+}
+
+.recipe-method {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.recipe-ingredients, .recipe-steps, .recipe-story {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.recipe-steps li + li {
+    margin-top: 10px;
+}
+
+.recipe-story-text {
+    padding: 9px 25px;
+    font-style: italic;
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.15);
 }
 
 /* The recipe form: one labeled field per line, full width. */
@@ -223,24 +321,60 @@ main {
     flex: 1 1 8rem;
 }
 
+.review-comment-field {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    resize: none;
+    width: 100%;
+    height: 100px;
+    font-family: var(--sans);
+}
+
 .form-actions {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 10px;
 }
 
-/* Recipe photo on the detail page: never wider than the page. */
-.recipe-photo {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    margin: 1rem 0;
-    border-radius: 8px;
+.review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/*
+ * Fade + slide in when the form or the "+ Add Review" button appears.
+ * They're mounted/unmounted by React, so a keyframe animation (which runs
+ * when an element first appears) works where a transition wouldn't.
+ */
+@keyframes review-appear {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.review-form,
+.review-add-button {
+    animation: review-appear 200ms ease-out;
+}
+
+/* Skip the motion for people who've asked their device for less of it. */
+@media (prefers-reduced-motion: reduce) {
+    .review-form,
+    .review-add-button {
+        animation: none;
+    }
 }
 
 /* Styling for the rating star element */
 .star-rating {
-    font-size: 1.6rem;
+    font-size: 32px;
     color: var(--accent);
 }
 
@@ -268,7 +402,6 @@ main {
 .reaction-buttons {
     display: flex;
     gap: 0.5rem;
-    margin: 0.75rem 0;
 }
 
 .reaction-buttons button {

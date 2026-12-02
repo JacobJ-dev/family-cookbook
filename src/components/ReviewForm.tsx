@@ -7,9 +7,10 @@ type ReviewProps = {
     recipeId: string;
     // Optional: called after a successful save, so the page can refresh the review list.
     onSaved?: () => void;
+    onCancel?: () => void;
 }
 
-function ReviewForm({recipeId, onSaved}: ReviewProps){
+function ReviewForm({recipeId, onSaved, onCancel}: ReviewProps){
     const { profile } = useAuth();
     const [rating, setRating] = useState(0);
     const [comment, setComment] = useState('');
@@ -79,17 +80,16 @@ function ReviewForm({recipeId, onSaved}: ReviewProps){
 
     return (
         <div>
-            <h3>Review</h3>
-
             <form className="review-form" onSubmit={saveReview}>
-                <p>Rating</p>
+                <p>Your Review</p>
                 <StarRating value={rating} onChange={setRating} />
 
                 <label>
-                    Comment:
                     <textarea
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
+                        className="review-comment-field"
+                        placeholder="What did you think?"
                     />
                 </label>
 
@@ -100,6 +100,7 @@ function ReviewForm({recipeId, onSaved}: ReviewProps){
                     <button type="submit" className="button" disabled={status === 'saving'}>
                         {status === 'saving' ? 'Saving...' : 'Save review'}
                     </button>
+                    <button type="button" className="button button-secondary" onClick={onCancel}>Cancel</button>
                 </div>
             </form>
         </div>
