@@ -3,8 +3,9 @@ import type { Tables } from "../lib/database.types";
 import { supabase } from "../lib/supabase";
 import { useState, useEffect } from "react";
 import { useAuth } from '../auth/authContext';
+import RecipeCard from "../components/RecipeCard";
 
-type RecipeSummary = Pick<Tables<'recipes'>, 'id' | 'title' | 'description' | 'category'>;
+export type RecipeSummary = Pick<Tables<'recipes'>, 'id' | 'title' | 'description' | 'category' | 'photo_path'>;
 
 function RecipeListPage() {
     const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
@@ -15,7 +16,7 @@ function RecipeListPage() {
     useEffect(() => {
         let ignore = false;
         supabase.from('recipes')
-        .select('id, title, description, category')
+        .select('id, title, description, category, photo_path')
         .order('title')
         .then(({ data, error}) => {
             if (ignore) return;
@@ -41,14 +42,7 @@ function RecipeListPage() {
             <ul className="recipe-grid">
                 {recipes.map((recipe) => (
                     <li key={recipe.id}>
-                        <Link className="recipe-card" to={`/recipes/${recipe.id}`}>
-                            <div className="recipe-card-photo"></div>
-                            <div className="recipe-card-heading">
-                                <h2 className="recipe-card-title">{recipe.title}</h2>
-                                {recipe.category && <p className="recipe-card-category">{recipe.category}</p>}
-                            </div>
-                            {recipe.description && <p className="recipe-card-description">{recipe.description}</p>}
-                        </Link>
+                        <RecipeCard recipe={recipe}/>
                     </li>
                 ))}
             </ul>

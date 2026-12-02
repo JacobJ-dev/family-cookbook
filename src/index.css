@@ -143,10 +143,18 @@ main {
     font-size: 16px;
 }
 
-.recipe-card-photo {
-    background-color: var(--placeholder);
+.recipe-card-placeholder, .recipe-card-photo {
     height: 200px;
     border-radius: 8px;
+}
+
+.recipe-card-placeholder {
+    background-color: var(--placeholder);
+}
+
+.recipe-card-photo {
+    width: 100%;
+    object-fit: cover;
 }
 
 /* A link or button that looks like a big, obvious button (Edit, Save). */
