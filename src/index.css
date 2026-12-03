@@ -29,7 +29,9 @@
     --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
     --serif: 'Playfair Display', 'Times New Roman', serif;
 
-    font: 16px/1.55 var(--sans);
+    /* 100% = the reader's own browser text size (16px unless they've changed it).
+       Font sizes below are in rem, so they all grow with that setting. */
+    font: 100%/1.55 var(--sans);
     color-scheme: light;
     color: var(--text);
     background: var(--page-bg);
@@ -69,7 +71,7 @@ a {
     text-decoration: none;
     line-height: normal;
     font-family: var(--serif);
-    font-size: 25px;
+    font-size: 1.5625rem;
     font-weight: 700;
 }
 
@@ -89,7 +91,7 @@ main {
 
 .signed-user {
     color: var(--text-muted);
-    font-size: 15px;
+    font-size: 0.9375rem;
 }
 
 .signout-button {
@@ -100,7 +102,7 @@ main {
     font: inherit;
     text-decoration: underline;
     color: var(--accent);
-    font-size: 15px;
+    font-size: 0.9375rem;
 }
 
 /* ===== 3. Buttons (shared) ===== */
@@ -143,13 +145,18 @@ main {
 /* ===== 4. Recipe list page ===== */
 
 /* "+ Add Recipe" and "Statistics", editor only. */
+/* flex-wrap: with large text, Statistics drops to its own line instead of
+   both buttons squashing into tall squares. */
 .editor-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
-/* Taller, lighter buttons in this row only (two classes beat .button alone). */
+/* Taller, lighter buttons in this row only (two classes beat .button alone).
+   nowrap keeps each button's words on one line. */
 .editor-actions .button {
+    white-space: nowrap;
     padding: 16px 20px;
     font-weight: 400;
 }
@@ -188,16 +195,16 @@ main {
 }
 
 .recipe-card-title {
-    font-size: 20px;
+    font-size: 1.25rem;
 }
 
 .recipe-card-category {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--text-muted);
 }
 
 .recipe-card-description {
-    font-size: 16px;
+    font-size: 1rem;
 }
 
 .recipe-card-placeholder, .recipe-card-photo {
@@ -257,7 +264,7 @@ main {
 .recipe-facts {
     display: flex;
     gap: 10px;
-    font-size: 14px;
+    font-size: 0.875rem;
     justify-content: center;
     flex-wrap: wrap;
     color: var(--text-muted);
@@ -331,6 +338,12 @@ main {
     gap: 10px;
 }
 
+/* Smaller indent than the browser's 40px default, so phones (especially with
+   large text) keep more width for the words. Just enough room for "10." */
+.recipe-method ol, .recipe-method ul {
+    padding-left: 1.5rem;
+}
+
 .recipe-steps li + li {
     margin-top: 10px;
 }
@@ -363,7 +376,7 @@ main {
 /* --- Stars (StarRating): big in the form, small on review cards --- */
 
 .star-rating {
-    font-size: 32px;
+    font-size: 2rem;
     color: var(--accent);
 }
 
@@ -448,7 +461,7 @@ main {
 }
 
 .review-card .star-rating {
-    font-size: 14px;
+    font-size: 0.875rem;
 }
 
 /* ===== 7. Recipe edit page ===== */
@@ -457,7 +470,7 @@ main {
 .recipe-form {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 25px;
     max-width: 640px;
 }
 
@@ -466,14 +479,30 @@ main {
     flex-direction: column;
     gap: 0.3rem;
     font-weight: 600;
+    font-family: var(--serif);
+}
+
+.recipe-form input[type='file']::file-selector-button {
+    display: inline-block;
+    /* Same colour as the background, so a .button-secondary outline doesn't change its size. */
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--card-bg);
+    font: inherit;
+    font-weight: 400;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 150ms ease;
 }
 
 /* Muted help text inside a label (e.g. the photo tip). Normal weight, so it
    doesn't read as part of the bold label. */
 .form-hint {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: normal;
     color: var(--text-muted);
+    font-family: var(--sans);
 }
 
 .recipe-form input,
@@ -484,7 +513,12 @@ main {
     background: var(--card-bg);
     color: var(--text);
     font: inherit;
+    font-family: var(--sans);
     font-weight: normal;
+}
+
+.recipe-form textarea {
+    resize: none;
 }
 
 /* Servings / prep / cook side by side, wrapping onto new lines on a phone. */
@@ -530,6 +564,11 @@ main {
     .button-secondary:hover {
         background-color: var(--placeholder);
     }
+
+    .recipe-form input[type='file']::file-selector-button:hover {
+        background-color: var(--accent-hover);
+        transform: translateY(-2px);
+    }
 }
 
 /* :active comes after the hover block, so pressing beats the hover lift. */
@@ -553,7 +592,7 @@ main {
 /* Desktop (768px and wider). One breakpoint for the whole site. */
 @media (min-width: 768px) {
     .app-header a {
-        font-size: 45px;
+        font-size: 2.8125rem;
     }
 
     .recipe-top {
@@ -610,10 +649,6 @@ main {
         text-align: left;
     }
 
-    .recipe-method ol, .recipe-method ul {
-        padding-left: 20px;
-    }
-
     .recipe-ingredients {
         grid-area: ingredients;
     }
@@ -649,7 +684,6 @@ main {
         max-width: 70ch;
         margin: 0 auto;
     }
-
 
     .review-list {
         display: grid;
