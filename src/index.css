@@ -557,7 +557,8 @@ main {
                              "photo  edit"
                              "photo  reactions"
                              "photo  .";
-        gap: 25px;
+        column-gap: 25px;
+        row-gap: 0px;
     }
 
     .recipe-heading {
@@ -565,17 +566,20 @@ main {
         align-items: flex-start;
     }
 
-    .recipe-description {
+    .recipe-page .recipe-description {
         grid-area: description;
         text-align: left;
+        margin-top: 25px;
     }
 
     .recipe-edit {
         grid-area: edit;
+        margin-top: 25px;
     }
 
     .recipe-reactions {
         grid-area: reactions;
+        margin-top: 25px;
     }
 
     .recipe-photo-placeholder, .recipe-photo {
@@ -585,5 +589,28 @@ main {
 
     .recipe-photo-placeholder {
         display: block;
+    }
+
+    .recipe-method {
+        display: grid;
+        grid-template-columns: 427px 1fr;
+        grid-template-areas: "ingredients  steps";
+        column-gap: 25px;
+    }
+
+    .recipe-method h2 {
+        text-align: left;
+    }
+
+    .recipe-method ol, .recipe-method ul {
+        padding-left: 20px;
+    }
+
+    .recipe-ingredients {
+        grid-area: ingredients;
+    }
+
+    .recipe-steps {
+        grid-area: steps;
     }
 }
