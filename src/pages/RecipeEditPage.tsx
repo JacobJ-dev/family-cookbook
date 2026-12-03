@@ -4,16 +4,10 @@ import type { Tables, TablesInsert } from '../lib/database.types';
 import { supabase } from '../lib/supabase';
 import { deleteRecipePhoto, uploadRecipePhoto } from '../lib/photos';
 
-type ListItem = {
-    text: string;
-    id: string;
-};
-
-type ListField = 'ingredients' | 'steps';
-
 // What the form holds while she types. Inputs always give us strings, even
 // for numbers, and an empty box is '' (never null), so every text and number
-// field is a string here. toForm/toRow convert to and from the database row.
+// field is a string here. The ingredient and step lists are one string each,
+// one item per line. toForm/toRow convert to and from the database row.
 type RecipeForm = {
     title: string;
     description: string;
@@ -22,12 +16,9 @@ type RecipeForm = {
     servings: string;
     prep_minutes: string;
     cook_minutes: string;
-    ingredients: ListItem[];
-    steps: ListItem[];
+    ingredients: string;
+    steps: string;
 };
-
-// The fields edited with a plain input or textarea (everything but the lists).
-type TextField = Exclude<keyof RecipeForm, 'ingredients' | 'steps'>;
 
 const emptyForm: RecipeForm = {
     title: '',
@@ -37,16 +28,9 @@ const emptyForm: RecipeForm = {
     servings: '',
     prep_minutes: '',
     cook_minutes: '',
-    ingredients: [],
-    steps: [],
+    ingredients: '',
+    steps: '',
 };
-
-function createListItem(fieldText: string): ListItem {
-    return {
-        id: crypto.randomUUID(),
-        text: fieldText,
-    };
-}
 
 // Database row → form: null becomes '' and numbers become text.
 function toForm(recipe: Tables<'recipes'>): RecipeForm {
@@ -58,8 +42,8 @@ function toForm(recipe: Tables<'recipes'>): RecipeForm {
         servings: recipe.servings?.toString() ?? '',
         prep_minutes: recipe.prep_minutes?.toString() ?? '',
         cook_minutes: recipe.cook_minutes?.toString() ?? '',
-        ingredients: recipe.ingredients.map(createListItem),
-        steps: recipe.steps.map(createListItem),
+        ingredients: recipe.ingredients.join('\n'),
+        steps: recipe.steps.join('\n'),
     };
 }
 
@@ -74,9 +58,18 @@ function toRow(form: RecipeForm): TablesInsert<'recipes'> {
         servings: numberOrNull(form.servings),
         prep_minutes: numberOrNull(form.prep_minutes),
         cook_minutes: numberOrNull(form.cook_minutes),
-        ingredients: listItemToStringArr(form.ingredients),
-        steps: listItemToStringArr(form.steps),
+        ingredients: saveStringList(form.ingredients),
+        steps: saveStringList(form.steps),
     };
+}
+
+// One-item-per-line text → array: tidy each line, then drop the blank ones.
+// (Trim first, so a line of only spaces counts as blank.)
+function saveStringList(listString: string): string[] {
+    return listString
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line !== '');
 }
 
 function textOrNull(text: string): string | null {
@@ -87,14 +80,6 @@ function textOrNull(text: string): string | null {
 function numberOrNull(text: string): number | null {
     return text.trim() === '' ? null : Number(text);
 }
-
-function listItemToStringArr(items: ListItem[]): string[] {
-    const listItems: string[] = items.map((item) => {
-        return item.text.trim();
-    }).filter(item => item !== '');
-    return listItems;
-}
-
 
 // One page for both routes: /recipes/new has no :id, /recipes/:id/edit does.
 function RecipeEditPage() {
@@ -135,50 +120,8 @@ function RecipeEditPage() {
 
     // Copy the form and change one field. The (prev) => ... form always starts
     // from the latest state, even if React hasn't re-rendered yet.
-    function setField(field: TextField, value: string) {
+    function setField(field: keyof RecipeForm, value: string) {
         setForm((prev) => ({ ...prev, [field]: value }));
-    }
-
-    function setItem(list: ListField, id: string, value: string) {
-        setForm((prev) => ({
-            ...prev,
-            [list]: prev[list].map((item) =>
-                item.id === id ? { ...item, text: value } : item
-            ),
-        }));
-    }
-
-    function addItem(list: ListField) {
-        const newItem = createListItem('');
-        setForm((prev) => ({
-            ...prev,
-            [list]: [...prev[list], newItem],
-        }));
-    }
-
-    function removeItem(list: ListField, removedId: string) {
-        setForm((prev) => ({
-            ...prev,
-            [list]: prev[list].filter((item) =>
-                item.id !== removedId
-            ),
-        }));
-    }
-
-    function moveUp(list: ListField, index: number) {
-        setForm((prev) => {
-            const next = [...prev[list]];
-            [next[index - 1], next[index]] = [next[index], next[index - 1]];
-            return { ...prev, [list]: next };
-        });
-    }
-
-    function moveDown(list: ListField, index: number) {
-        setForm((prev) => {
-            const next = [...prev[list]];
-            [next[index], next[index + 1]] = [next[index + 1], next[index]];
-            return { ...prev, [list]: next };
-        });
     }
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -265,29 +208,6 @@ function RecipeEditPage() {
                 </label>
 
                 <label>
-                    The story behind it
-                    <textarea
-                        value={form.story}
-                        onChange={(e) => setField('story', e.target.value)}
-                        rows={4}
-                    />
-                </label>
-
-                {/* accept="image/*" opens the photo library on a phone. The
-                    file is resized and uploaded only when she clicks Save. */}
-                <label>
-                    Photo
-                    <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-                    />
-                </label>
-                {photoPath && !photoFile && (
-                    <p>This recipe already has a photo. Choosing a new one replaces it.</p>
-                )}
-
-                <label>
                     Category
                     <input
                         value={form.category}
@@ -331,37 +251,56 @@ function RecipeEditPage() {
                     </label>
                 </div>
 
-                <h3>Ingredients</h3>
-                <ul>
-                    {form.ingredients.map((ingredient, idx) => (
-                        <li key={ingredient.id}>
-                            <input
-                                value={ingredient.text}
-                                onChange={(e) => setItem('ingredients', ingredient.id, e.target.value)}
-                            />
-                            <button type="button" onClick={() => removeItem('ingredients', ingredient.id)}>×</button>
-                            <button type="button" onClick={() => moveUp('ingredients', idx)} disabled={idx === 0}>Move up</button>
-                            <button type="button" onClick={() => moveDown('ingredients', idx)} disabled={idx === form.ingredients.length - 1}>Move down</button>
-                        </li>
-                    ))}
-                </ul>
-                <button type="button" onClick={() => addItem('ingredients')}>Add new ingredient</button>
+                {/* accept="image/*" opens the photo library on a phone. The
+                    file is resized and uploaded only when she clicks Save.
+                    The tip sits above the picker, so she reads it before choosing:
+                    list cards crop the top and bottom, the recipe page the sides. */}
+                <label>
+                    Photo
+                    <span className="form-hint">
+                        Tip: keep the food in the middle of the photo. The edges may be cut off on some screens.
+                    </span>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+                    />
+                </label>
+                {photoPath && !photoFile && (
+                    <p>This recipe already has a photo. Choosing a new one replaces it.</p>
+                )}
 
-                <h3>Steps</h3>
-                <ol>
-                    {form.steps.map((step, idx) => (
-                        <li key={step.id}>
-                            <textarea
-                                value={step.text}
-                                onChange={(e) => setItem('steps', step.id, e.target.value)}
-                            />
-                            <button type="button" onClick={() => removeItem('steps', step.id)}>×</button>
-                            <button type="button" onClick={() => moveUp('steps', idx)} disabled={idx === 0}>Move up</button>
-                            <button type="button" onClick={() => moveDown('steps', idx)} disabled={idx === form.steps.length - 1}>Move down</button>
-                        </li>
-                    ))}
-                </ol>
-                <button type="button" onClick={() => addItem('steps')}>Add new step</button>
+                {/* One box per list, one item per line, so she can paste a
+                    whole list at once and reorder by cutting and pasting lines.
+                    The placeholders show the format with real line breaks. */}
+                <label>
+                    Ingredients (one per line)
+                    <textarea
+                        value={form.ingredients}
+                        onChange={(e) => setField('ingredients', e.target.value)}
+                        placeholder={'2 cups flour\n1 tsp salt\n100 g butter'}
+                        rows={8}
+                    />
+                </label>
+
+                <label>
+                    Steps (one per line)
+                    <textarea
+                        value={form.steps}
+                        onChange={(e) => setField('steps', e.target.value)}
+                        placeholder={'Heat the oven to 180 °C.\nMix the flour and salt in a bowl.'}
+                        rows={8}
+                    />
+                </label>
+
+                <label>
+                    The story behind it
+                    <textarea
+                        value={form.story}
+                        onChange={(e) => setField('story', e.target.value)}
+                        rows={4}
+                    />
+                </label>
 
                 {saveError && <p role="alert">{saveError}</p>}
 

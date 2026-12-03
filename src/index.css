@@ -468,6 +468,14 @@ main {
     font-weight: 600;
 }
 
+/* Muted help text inside a label (e.g. the photo tip). Normal weight, so it
+   doesn't read as part of the bold label. */
+.form-hint {
+    font-size: 14px;
+    font-weight: normal;
+    color: var(--text-muted);
+}
+
 .recipe-form input,
 .recipe-form textarea {
     padding: 0.5rem;
