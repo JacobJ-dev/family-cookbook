@@ -613,4 +613,41 @@ main {
     .recipe-steps {
         grid-area: steps;
     }
+
+    .recipe-reviews h2{
+        text-align: left;
+    }
+
+    .recipe-reviews {
+        justify-content: flex-start;
+    }
+
+    .review-add-button {
+        width: 150px;
+    }
+
+    .review-comment-field {
+        width: 427px;
+    }
+
+    /*
+     * Story: one centred block (heading + card) in the middle of the page.
+     * max-width keeps long stories to ~70 characters per line;
+     * width: 100% lets it shrink on narrower screens; auto side margins centre it.
+     * The heading stays centred from the phone rule (.recipe-page h2).
+     */
+    .recipe-story {
+        width: 100%;
+        max-width: 70ch;
+        margin: 0 auto;
+    }
+
+
+    .review-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        /* Every row gets the same height (the tallest card's), so all cards match. */
+        grid-auto-rows: 1fr;
+        gap: 10px;
+    }
 }

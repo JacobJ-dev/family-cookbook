@@ -94,7 +94,6 @@ function ReviewForm({recipeId, onSaved, onCancel}: ReviewProps){
                 </label>
 
                 {status === 'error' && <p role="alert">{errorMessage}</p>}
-                {status === 'saved' && <p>Review Saved!</p>}
 
                 <div className="form-actions">
                     <button type="submit" className="button" disabled={status === 'saving'}>
