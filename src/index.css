@@ -1,4 +1,20 @@
-/* Base styles. Colors live in CSS variables so the whole site can be re-themed in one place. */
+/*
+ * Contents (search for the number to jump there):
+ *   1. Variables and base
+ *   2. Site layout: header, main, footer
+ *   3. Buttons (shared)
+ *   4. Recipe list page
+ *   5. Recipe detail page
+ *   6. Reviews (on the detail page)
+ *   7. Recipe edit page
+ *   8. Statistics page
+ *   9. Hover and press states   (order matters: keep after everything above)
+ *  10. Breakpoints               (keep last, so they override the phone styles)
+ */
+
+/* ===== 1. Variables and base ===== */
+
+/* Colours live in CSS variables so the whole site can be re-themed in one place. */
 :root {
     --text: #222222;
     --text-muted: #666666;
@@ -8,6 +24,7 @@
     --accent-hover: #4B552C;
     --card-bg: #FFFFFF;
     --border: #666666;
+    --card-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.15);
 
     --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
     --serif: 'Playfair Display', 'Times New Roman', serif;
@@ -38,6 +55,8 @@ h3 {
 a {
     color: var(--accent);
 }
+
+/* ===== 2. Site layout: header, main, footer ===== */
 
 .app-header {
     border-bottom: 2px solid var(--accent);
@@ -84,6 +103,46 @@ main {
     font-size: 15px;
 }
 
+/* ===== 3. Buttons (shared) ===== */
+
+/* A link or button that looks like a big, obvious button (Edit, Save). */
+.button {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    /* Same colour as the background, so a .button-secondary outline doesn't change its size. */
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--card-bg);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 150ms ease;
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Outlined version, used together with .button: class="button button-secondary".
+ * Must stay after .button: same specificity, so the later rule wins. */
+.button-secondary {
+    background-color: transparent;
+    color: var(--accent);
+}
+
+/* Save / Cancel row at the bottom of a form (review form and recipe edit form). */
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ===== 4. Recipe list page ===== */
+
+/* "+ Add Recipe" and "Statistics", editor only. */
 .editor-actions {
     display: flex;
     gap: 8px;
@@ -113,7 +172,7 @@ main {
     gap: 8px;
     border-radius: 8px;
     height: 100%;
-    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.15);
+    box-shadow: var(--card-shadow);
     transition: 150ms ease;
 }
 
@@ -155,46 +214,7 @@ main {
     object-fit: cover;
 }
 
-/* A link or button that looks like a big, obvious button (Edit, Save). */
-.button {
-    display: inline-block;
-    padding: 0.6rem 1.2rem;
-    /* Same colour as the background, so a .button-secondary outline doesn't change its size. */
-    border: 1px solid var(--accent);
-    border-radius: 6px;
-    background: var(--accent);
-    color: var(--card-bg);
-    font: inherit;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: 150ms ease;
-}
-
-.button:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-
-/* Outlined version, used together with .button: class="button button-secondary". */
-.button-secondary {
-    background-color: transparent;
-    color: var(--accent);
-}
-
-/* Edit Recipe: pen icon and text side by side, vertically centred. */
-.recipe-edit .button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.edit-pen-icon {
-    width: 20px;
-    height: 20px;
-}
-
-/* Styling for the details page */
+/* ===== 5. Recipe detail page ===== */
 
 .recipe-page {
     display: flex;
@@ -214,6 +234,8 @@ main {
 .recipe-page h2 {
     text-align: center;
 }
+
+/* --- Top: heading, description, edit button, photo, reactions --- */
 
 .recipe-top {
     display: flex;
@@ -245,6 +267,18 @@ main {
     text-align: center;
 }
 
+/* Edit Recipe: pen icon and text side by side, vertically centred. */
+.recipe-edit .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-pen-icon {
+    width: 20px;
+    height: 20px;
+}
+
 .recipe-photo {
     display: block;
     width: 100%;
@@ -253,12 +287,36 @@ main {
     object-fit: cover;
 }
 
+/* Hidden on phones; becomes the left column on desktop. */
 .recipe-photo-placeholder {
     height: 250px;
     border-radius: 8px;
     background-color: var(--placeholder);
     display: none;
 }
+
+/* Favourite / Want to try toggles. aria-pressed="true" = this one is on. */
+.reaction-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.reaction-buttons button {
+    font: inherit;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: none;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.reaction-buttons button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--card-bg);
+}
+
+/* --- Method: ingredients and steps --- */
 
 .recipe-method {
     display: flex;
@@ -276,15 +334,125 @@ main {
     margin-top: 10px;
 }
 
+/* --- Story --- */
+
 .recipe-story-text {
     padding: 9px 25px;
     font-style: italic;
     background-color: var(--card-bg);
     border-radius: 8px;
-    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.15);
+    box-shadow: var(--card-shadow);
 }
 
-/* The recipe form: one labeled field per line, full width. */
+/* ===== 6. Reviews (on the detail page) ===== */
+
+.recipe-reviews, .review-form, .review-card, .review-list, .review-heading {
+    display: flex;
+    flex-direction: column;
+}
+
+.recipe-reviews {
+    gap: 24px;
+}
+
+.review-heading {
+    gap: 4px;
+}
+
+/* --- Stars (StarRating): big in the form, small on review cards --- */
+
+.star-rating {
+    font-size: 32px;
+    color: var(--accent);
+}
+
+.star-rating button {
+    background: none;
+    border: none;
+    padding: 0px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+}
+
+/* --- The form (ReviewForm) --- */
+
+.review-form {
+    gap: 12px;
+}
+
+.review-comment-field {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    resize: none;
+    width: 100%;
+    height: 100px;
+    font-family: var(--sans);
+}
+
+/*
+ * Fade + slide in when the form or the "+ Add Review" button appears.
+ * They're mounted/unmounted by React, so a keyframe animation (which runs
+ * when an element first appears) works where a transition wouldn't.
+ */
+@keyframes review-appear {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.review-form,
+.review-add-button {
+    animation: review-appear 200ms ease-out;
+}
+
+/* Skip the motion for people who've asked their device for less of it. */
+@media (prefers-reduced-motion: reduce) {
+    .review-form,
+    .review-add-button {
+        animation: none;
+    }
+}
+
+/* --- Everyone's reviews (ReviewList) --- */
+
+.review-list {
+    list-style: none;
+    padding: 0px;
+    gap: 12px;
+}
+
+.review-card {
+    background-color: var(--card-bg);
+    padding: 15px;
+    gap: 10px;
+    border-radius: 8px;
+    box-shadow: var(--card-shadow);
+}
+
+/* Name on the left, date on the right. */
+.review-information {
+    display: flex;
+    justify-content: space-between;
+}
+
+.review-card small {
+    color: var(--text-muted);
+}
+
+.review-card .star-rating {
+    font-size: 14px;
+}
+
+/* ===== 7. Recipe edit page ===== */
+
+/* The recipe form: one labelled field per line, full width. */
 .recipe-form {
     display: flex;
     flex-direction: column;
@@ -321,105 +489,9 @@ main {
     flex: 1 1 8rem;
 }
 
-.review-comment-field {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px;
-    resize: none;
-    width: 100%;
-    height: 100px;
-    font-family: var(--sans);
-}
+/* ===== 8. Statistics page ===== */
 
-.form-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.review-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-/*
- * Fade + slide in when the form or the "+ Add Review" button appears.
- * They're mounted/unmounted by React, so a keyframe animation (which runs
- * when an element first appears) works where a transition wouldn't.
- */
-@keyframes review-appear {
-    from {
-        opacity: 0;
-        transform: translateY(-8px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.review-form,
-.review-add-button {
-    animation: review-appear 200ms ease-out;
-}
-
-/* Skip the motion for people who've asked their device for less of it. */
-@media (prefers-reduced-motion: reduce) {
-    .review-form,
-    .review-add-button {
-        animation: none;
-    }
-}
-
-/* Styling for the rating star element */
-.star-rating {
-    font-size: 32px;
-    color: var(--accent);
-}
-
-.star-rating button {
-    background: none;
-    border: none;
-    padding: 0px;
-    cursor: pointer;
-    font: inherit;
-    color: inherit;
-}
-
-/* Everyone's reviews under a recipe */
-.review-list {
-    list-style: none;
-    padding: 0;
-}
-
-.review-list li {
-    border-top: 1px solid var(--border);
-    padding: 0.75rem 0;
-}
-
-/* Favorite / Want to try toggles. aria-pressed="true" = this one is on. */
-.reaction-buttons {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.reaction-buttons button {
-    font: inherit;
-    padding: 0.3rem 0.8rem;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    background: none;
-    color: var(--accent);
-    cursor: pointer;
-}
-
-.reaction-buttons button[aria-pressed='true'] {
-    background: var(--accent);
-    color: var(--card-bg);
-}
-
-/* Statistics page: one row per recipe, numbers right-aligned so they line up. */
+/* One row per recipe, numbers right-aligned so they line up. */
 .stats-table {
     width: 100%;
     border-collapse: collapse;
@@ -437,6 +509,9 @@ main {
     text-align: left;
 }
 
+/* ===== 9. Hover and press states ===== */
+
+/* Hover only on devices that really hover (mouse), so phones don't get a "stuck" hover. */
 @media (hover: hover) {
     .button:hover {
         background-color: var(--accent-hover);
@@ -448,6 +523,7 @@ main {
     }
 }
 
+/* :active comes after the hover block, so pressing beats the hover lift. */
 .recipe-card:active {
     transform: scale(0.98);
     box-shadow: 0 4px 6px 0 rgba(0, 0, 0, 0.15);
@@ -463,6 +539,9 @@ main {
     background-color: var(--placeholder);
 }
 
+/* ===== 10. Breakpoints ===== */
+
+/* Desktop (768px and wider). One breakpoint for the whole site. */
 @media (min-width: 768px) {
     .app-header a {
         font-size: 45px;

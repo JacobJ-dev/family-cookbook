@@ -50,12 +50,16 @@ export default function ReviewList({ recipeId, refreshKey }: ReviewListProps) {
     return (
         <ul className="review-list">
             {reviews.map((review) => (
-                <li key={review.id}>
-                    <strong>{review.profiles?.display_name ?? 'Someone'}</strong>
-                    {/* No onChange, so StarRating shows display-only stars. */}
-                    <StarRating value={review.rating} />
+                <li key={review.id} className='review-card'>
+                    <div className='review-heading'>
+                        <div className='review-information'>
+                            <strong>{review.profiles?.display_name ?? 'Someone'}</strong>
+                            <small>{new Date(review.updated_at).toLocaleDateString()}</small>
+                        </div>
+                        {/* No onChange, so StarRating shows display-only stars. */}
+                        <StarRating value={review.rating} />
+                    </div>
                     {review.comment && <p>{review.comment}</p>}
-                    <small>{new Date(review.updated_at).toLocaleDateString()}</small>
                 </li>
             ))}
         </ul>
