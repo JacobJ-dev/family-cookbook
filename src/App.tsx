@@ -14,7 +14,10 @@ function App() {
     return (
         <>
             <header className="app-header">
-                <Link to="/">Dean-licious Recipes</Link>
+                {/* src starts with "/": a relative path would look for
+                    /recipes/app-icon.png on a recipe page. alt="" because the
+                    link text already says where it goes. */}
+                <Link to="/"><img src='/app-icon.png' alt='' className='app-icon'/> Dean-licious Recipes</Link>
             </header>
 
             <main>

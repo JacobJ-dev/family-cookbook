@@ -63,16 +63,28 @@ a {
 
 /* ===== 2. Site layout: header, main, footer ===== */
 
+/* The chef-hat icon next to the site title: the same height as the title's
+   line box (line-height 1.2 on .app-header a), so the two match exactly and
+   scale together on every screen. */
+.app-icon {
+    height: 1.2em;
+    border-radius: 22%;
+}
+
 .app-header {
     border-bottom: 2px solid var(--accent);
     text-align: center;
     padding: 15px 0;
 }
 
+/* inline-flex lines the title and icon up on one centre line, with a gap. */
 .app-header a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
     color: inherit;
     text-decoration: none;
-    line-height: normal;
+    line-height: 1.2;
     font-family: var(--serif);
     font-size: 1.5625rem;
     font-weight: 700;

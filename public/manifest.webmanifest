@@ -1,0 +1,13 @@
+{
+  "name": "Dean-licious Recipes",
+  "short_name": "Dean-licious",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#F7F3EC",
+  "theme_color": "#606C38",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
