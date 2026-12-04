@@ -97,6 +97,10 @@ function RecipeEditPage() {
     const [photoPath, setPhotoPath] = useState<string | null>(null);
     const [photoFile, setPhotoFile] = useState<File | null>(null);
 
+    // The delete confirm box: closed (just the Delete button), confirming
+    // (the question + two buttons), deleting (buttons disabled), error.
+    const [deleteStatus, setDeleteStatus] = useState<'closed' | 'confirming' | 'deleting' | 'error'>('closed');
+
     // Edit mode: load the recipe and fill the form with it.
     useEffect(() => {
         if (!id) return;
@@ -179,12 +183,91 @@ function RecipeEditPage() {
         navigate(`/recipes/${data.id}`);
     }
 
+    // Called by "Delete recipe" in the confirm box. Order: recipe row → photo
+    // file → navigate. The row goes first so a failure leaves nothing changed
+    // (reviews and reactions go with it via `on delete cascade`); a leftover
+    // photo file is only clutter. Navigating last means errors can be shown.
+    async function handleDelete() {
+        setDeleteStatus('deleting');
+        if(id){
+            // .select('id').single(): a delete that RLS silently blocks
+            // (no error, zero rows) comes back as an error instead.
+            const { error } = await supabase
+                .from('recipes')
+                .delete()
+                .eq('id', id)
+                .select('id').single();
+
+            if(error) {
+                setDeleteStatus('error');
+                return;
+            }
+
+            // deleteRecipePhoto only logs a failure: the recipe is already gone.
+            if(photoPath){
+                await deleteRecipePhoto(photoPath);
+            }
+
+            // replace: Back skips this deleted recipe's edit page.
+            navigate('/', { replace: true });
+        }
+    }
+
     if (loading) return <p>Loading…</p>;
     if (loadError) return <p>Error: {loadError}</p>;
 
     return (
         <div className="container">
-            <h1 className='recipe-form-heading'>{id ? 'Edit recipe' : 'New recipe'}</h1>
+            {/* Heading on the left, Delete on the right (see .recipe-form-top). */}
+            <div className="recipe-form-top">
+                <h1 className='recipe-form-heading'>{id ? 'Edit recipe' : 'New recipe'}</h1>
+
+                {/* Only when editing (a new recipe has no id, so nothing to
+                    delete), and only while the confirm box is closed. */}
+                {id && deleteStatus === 'closed' && (
+                    <button
+                        type="button"
+                        className="button button-danger"
+                        onClick={() => setDeleteStatus('confirming')}
+                    >
+                        Delete
+                    </button>
+                )}
+            </div>
+
+            {/* The confirm box replaces the Delete button: one more step, so a
+                stray tap can't delete anything. It names the recipe and what
+                goes with it. Its buttons sit outside the <form>, so they can
+                never submit it. */}
+            {id && deleteStatus !== 'closed' && (
+                <div className="delete-confirm">
+                    <p>
+                        Delete <strong>{form.title}</strong>? Its photo, reviews and
+                        favourites will be deleted too. This can't be undone.
+                    </p>
+                    {deleteStatus === 'error' && (
+                        <p role="alert">The recipe couldn't be deleted. Please try again.</p>
+                    )}
+                    <div className="form-actions">
+                        <button
+                            type="button"
+                            className="button button-danger"
+                            onClick={handleDelete}
+                            disabled={deleteStatus === 'deleting'}
+                        >
+                            {deleteStatus === 'deleting' ? 'Deleting…' : 'Delete recipe'}
+                        </button>
+                        <button
+                            type="button"
+                            className="button button-secondary"
+                            onClick={() => setDeleteStatus('closed')}
+                            disabled={deleteStatus === 'deleting'}
+                        >
+                            Keep recipe
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* Wrapping each input in its <label> links the two: clicking the
                 text focuses the box, and screen readers announce the label. */}
