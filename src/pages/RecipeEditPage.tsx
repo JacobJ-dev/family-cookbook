@@ -184,7 +184,7 @@ function RecipeEditPage() {
 
     return (
         <div className="container">
-            <h1>{id ? 'Edit recipe' : 'New recipe'}</h1>
+            <h1 className='recipe-form-heading'>{id ? 'Edit recipe' : 'New recipe'}</h1>
 
             {/* Wrapping each input in its <label> links the two: clicking the
                 text focuses the box, and screen readers announce the label. */}

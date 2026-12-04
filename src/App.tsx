@@ -14,7 +14,7 @@ function App() {
     return (
         <>
             <header className="app-header">
-                <Link to="/">Family Cookbook</Link>
+                <Link to="/">Dean-licious Recipes</Link>
             </header>
 
             <main>

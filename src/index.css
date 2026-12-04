@@ -3,13 +3,14 @@
  *   1. Variables and base
  *   2. Site layout: header, main, footer
  *   3. Buttons (shared)
- *   4. Recipe list page
- *   5. Recipe detail page
- *   6. Reviews (on the detail page)
- *   7. Recipe edit page
- *   8. Statistics page
- *   9. Hover and press states   (order matters: keep after everything above)
- *  10. Breakpoints               (keep last, so they override the phone styles)
+ *   4. Login page
+ *   5. Recipe list page
+ *   6. Recipe detail page
+ *   7. Reviews (on the detail page)
+ *   8. Recipe edit page
+ *   9. Statistics page
+ *  10. Hover and press states   (order matters: keep after everything above)
+ *  11. Breakpoints               (keep last, so they override the phone styles)
  */
 
 /* ===== 1. Variables and base ===== */
@@ -142,7 +143,61 @@ main {
     gap: 10px;
 }
 
-/* ===== 4. Recipe list page ===== */
+/* ===== 4. Login page ===== */
+
+/* One centred white card, like the other cards on the site. */
+.welcome-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 12px;
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--card-shadow);
+}
+
+.welcome-card h2 {
+    margin: 0px;
+}
+
+.welcome-heading {
+    margin-bottom: 25px;
+}
+
+.welcome-form {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* Label above the box (as on the edit page), so neither squeezes the other on a phone. */
+.welcome-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+/* Playfair looks smaller than Inter at the same size, so the label gets a bit more. */
+.welcome-form label {
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-family: var(--serif);
+}
+
+.welcome-form input {
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--card-bg);
+    color: var(--text);
+    font: inherit;
+    font-family: var(--sans);
+    font-weight: normal;
+}
+
+/* ===== 5. Recipe list page ===== */
 
 /* "+ Add Recipe" and "Statistics", editor only. */
 /* flex-wrap: with large text, Statistics drops to its own line instead of
@@ -221,7 +276,7 @@ main {
     object-fit: cover;
 }
 
-/* ===== 5. Recipe detail page ===== */
+/* ===== 6. Recipe detail page ===== */
 
 .recipe-page {
     display: flex;
@@ -358,7 +413,7 @@ main {
     box-shadow: var(--card-shadow);
 }
 
-/* ===== 6. Reviews (on the detail page) ===== */
+/* ===== 7. Reviews (on the detail page) ===== */
 
 .recipe-reviews, .review-form, .review-card, .review-list, .review-heading {
     display: flex;
@@ -464,7 +519,7 @@ main {
     font-size: 0.875rem;
 }
 
-/* ===== 7. Recipe edit page ===== */
+/* ===== 8. Recipe edit page ===== */
 
 /* The recipe form: one labelled field per line, full width. */
 .recipe-form {
@@ -532,7 +587,7 @@ main {
     flex: 1 1 8rem;
 }
 
-/* ===== 8. Statistics page ===== */
+/* ===== 9. Statistics page ===== */
 
 /* One row per recipe, numbers right-aligned so they line up. */
 .stats-table {
@@ -552,7 +607,7 @@ main {
     text-align: left;
 }
 
-/* ===== 9. Hover and press states ===== */
+/* ===== 10. Hover and press states ===== */
 
 /* Hover only on devices that really hover (mouse), so phones don't get a "stuck" hover. */
 @media (hover: hover) {
@@ -587,7 +642,7 @@ main {
     background-color: var(--placeholder);
 }
 
-/* ===== 10. Breakpoints ===== */
+/* ===== 11. Breakpoints ===== */
 
 /* Desktop (768px and wider). One breakpoint for the whole site. */
 @media (min-width: 768px) {
@@ -691,5 +746,19 @@ main {
         /* Every row gets the same height (the tallest card's), so all cards match. */
         grid-auto-rows: 1fr;
         gap: 10px;
+    }
+
+
+    /* Desktop Styling for the recipe page */
+    /* The recipe form: one labelled field per line, full width. */
+    .recipe-form {
+        display: flex;
+        margin: 0 auto;
+        gap: 25px;
+        max-width: 640px;
+    }
+
+    .recipe-form-heading {
+        text-align: center;
     }
 }

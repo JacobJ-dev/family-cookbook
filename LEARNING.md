@@ -103,6 +103,23 @@ What I've practiced building **Family Cookbook**: a real app for a real user (my
 | Least privilege for a **public** key: `anon` can only press one button that rewrites one timestamp | `grant execute … to anon` | Claude wrote it; I worked out the table design (id + `last_ping`, insert the row first) |
 | A scheduled serverless function calling a database function over REST | `netlify/functions/keep-alive.mts` | Claude wrote it |
 
+### Design and CSS (milestone 9)
+| Skill | Where in the repo | Who |
+|---|---|---|
+| Designing in **Figma** from scratch: frames, auto layout, colour and text styles, phone and desktop versions of each page | Figma (list page, recipe page, review form) | **me** |
+| Turning a design into CSS: custom properties named by role (`--accent`, `--card-bg`), Google Fonts, a single 768px breakpoint, one centred 1200px column | `index.css` sections 1–2 | **me**, with Claude reading my Figma panels and reviewing |
+| **CSS Grid** for page layout: `auto-fill` + `minmax(min(300px, 100%), 1fr)` cards that need no tablet design; `grid-template-areas` so the photo spans rows on desktop while the HTML keeps phone order | `.recipe-grid`, `.recipe-top`, `.recipe-method` | **me** (worked out the blank `1fr` row from my own Figma) |
+| Debugging layout with the **DevTools grid overlay**: an empty `auto` row is 0px but keeps a gap on each side, so a missing description doubled the space | `.recipe-top` | **me** (explained it from the overlay; chose margins over row gaps as the fix) |
+| **Specificity:** `.recipe-page p` (class + element) beat my `.recipe-description` (class) even though mine came later; found it struck through in the Styles panel | `.recipe-page .recipe-description` | **me**, after Claude explained the rule |
+| Flex vs grid sizing: a `width` in a flex row is only a starting size because of `flex-shrink`; a grid column of `427px` is exact | `.recipe-method` | **me** (switched to grid) |
+| Selector details: a space means "inside", `p.class` means "a `p` with that class", a comma separates whole selectors (`.a ol, ul` styled every `ul`) | various | **me**, fixed after review |
+| Inheritance: `font: inherit` made inputs copy their label's serif font; override after the shorthand | `.recipe-form input` | **me**, after Claude explained why |
+| Styling browser-built parts with pseudo-elements (`::file-selector-button`) and attribute selectors (`input[type='file']`) | edit page | **me** |
+| Hover only where it exists (`@media (hover: hover)`), `:active` after it so a press beats the lift, a keyframe fade for mounted elements, off for `prefers-reduced-motion` | sections 6, 10 | **me** (Claude explained the ordering) |
+| **Text that follows the reader's settings:** `:root` font at `100%` (a `16px` root ignored her browser setting) and every font size in `rem` | `index.css` | Claude wrote it at my request, after I tested with Safari's text zoom and told Claude the editor uses large text |
+| **Replacing a UI after tester feedback:** the ingredient/step editors (inputs + ×/Move up/Move down) became one text box per list, one item per line: `join('\n')` on load, `split → map(trim) → filter` on save | `RecipeEditPage` (`toForm`, `saveStringList`) | **me**, planned first (state as a string, not converted per keystroke; trim before filter); Claude removed the leftovers |
+| Per-state UI planning: one `status` drives every screen (idle / sending / sent / error); the form disappears once sent; typing clears an error, but only from `'error'` | `LoginPage` | **me** |
+
 ### Professional workflow
 - **Git:** conventional commits (`feat(db): …`, `chore: …`), one commit per milestone, pushed to GitHub
 - **Reading error messages:** used `SQLSTATE 42883` and `At statement: 4` to find a typo
@@ -167,6 +184,15 @@ Reactions (favorite / want to try) have no update policy. Every column is part o
 **"Tell me about an operational problem you designed around."**
 Supabase's free tier pauses a project after about a week without database activity, and a family recipe site has quiet months. Rather than pay every month, I built a keep-alive. My first idea was that a login would do, but a static site never touches the database, and nothing on a timer can click a magic link. So a scheduled function has to reach Postgres itself. Even then, a plain select as an anonymous user returns `[]`, which looks the same whether the query ran or not. So the robot calls a single `security definer` function that writes a timestamp and returns it: the result proves the write happened. The publishable key is public, so I kept that permission as small as possible. The worst anyone could do with it is rewrite one timestamp.
 
+**"Tell me about a time you removed your own code."**
+In milestone 5 I built an ingredient editor: one input per ingredient with ×, Move up and Move down buttons. When people tested it, they said it was cluttered, and pasting a recipe meant typing every item separately. I replaced it with one text box per list, one item per line, and the database didn't change at all. The interesting design choice was where to convert: if I'd split the text into an array on every keystroke, dropping blank lines would have deleted the new line the moment she pressed Enter. So the box holds exactly what she types, and the clean-up (split, trim each line, *then* drop blanks) happens once, on save. About 100 lines became a text box and a `split`. Simpler won.
+
+**"Tell me about a CSS bug."**
+On the desktop recipe page, recipes without a description had a big awkward gap under the title. With the DevTools grid overlay I could see two gap stripes stacked together: the description row was empty and 0px tall, but the grid still put a 25px gap on each side of it. A gap belongs to the grid, while a margin belongs to an element, so I set the row gap to 0 and gave each item a top margin instead: a missing item takes its margin with it. My fix then didn't apply to the description at all, and the Styles panel showed why: an older reset rule (`.recipe-page p`) was more specific than mine, so it won despite coming first.
+
+**"Tell me about designing for a specific user."**
+The editor is older and uses large text on her phone. I tested the site with Safari's text zoom and found buttons turning into tall squares and lists squeezed by the browser's default indent. Looking into it, my root font size was set in pixels, so the reader's browser text setting couldn't grow anything. Switching the root to `100%` and font sizes to `rem` means the whole site respects her setting. Meanwhile, the gift itself is a QR code to the login page, so I redesigned that page as the first screen of a present: one field, a button that says exactly what happens ("Email me a sign-in link"), and a confirmation that replaces the form.
+
 **"How do you use AI tools?"**
 I treat Claude Code like a pair programmer. We plan first, I keep a `CLAUDE.md` with the project's rules, I write the parts I need to learn, and I review and verify everything it writes against the real system. I can explain every line in this repo.
 
@@ -186,7 +212,7 @@ It has a real user with a real need: a family recipe collection with ratings, so
 ## 4. Coming up (skills each milestone will add)
 | Milestone | New skills |
 |---|---|
-| 9. Design pass | Designing my own look: CSS layout, theming with CSS variables, responsive design for phones |
+| 10. Pre-launch features | Deleting with cleanup (photo files), client-side search, a first-sign-in welcome step, a `not null` migration on live data, a web app manifest and icons |
 | Later | Automated tests (Vitest), print CSS / PDF export, serverless functions |
 
 ---
@@ -202,3 +228,4 @@ It has a real user with a real need: a family recipe collection with ratings, so
 | 2026-11-14 | 6: reviews + reactions | Planned and wrote `StarRating` and `ReviewForm` (load with `maybeSingle`, upsert on save, status union, form submit), fixed the deps-array, stuck-loading and label bugs from review, tested as editor and family, and checked my upsert prediction in the database | Plan first; every outside value an effect reads goes in its deps; set `type="button"` on buttons inside forms |
 | 2026-11-17 | 7: statistics + sorting | Hand-checked the `recipe_stats` view's numbers; planned and wrote the column sorting (sort state, click handler, compare function with nulls last in both directions, header arrows) and tested every click against my predictions | Plan first, then compare the code with the plan; derive values instead of storing them; a lint warning can be a real bug |
 | 2026-11-18 | 8: deploy | Chose a keep-alive over the paid plan and reasoned out what it must do; set up the Netlify site, env vars and Supabase redirect URLs; smoke-tested sign-in and refresh as editor and family. Claude wrote `netlify.toml`, the migration and the scheduled function | Netlify only sees what's pushed; `VITE_*` values are fixed at build time; RLS filters inside Postgres, so a blocked select still runs |
+| 2026-12-04 | 9: design pass | Learned Figma and designed the list and recipe pages (phone + desktop); wrote nearly all the CSS (variables, header/footer, card grid, `RecipeCard`, recipe page grid areas, method columns, review cards and form, edit page, login page); planned and wrote the one-text-box-per-list editor after tester feedback; redesigned the login page for the QR-code gift; tested large text with Safari zoom. Claude wrote the rem conversion, the story centring, the review grid rows and some clean-ups | Edges lining up matters more than centring; a grid gap belongs to the grid, a margin to the element; specificity beats file order; keep text as typed and convert on save |
