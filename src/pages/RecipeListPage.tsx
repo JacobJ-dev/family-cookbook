@@ -32,29 +32,38 @@ function RecipeListPage() {
 
     const filteredRecipes = recipes.filter((recipe => recipe.title.toLocaleLowerCase().includes(searchText.toLocaleLowerCase())));
 
+    // Written once, shown in one of two places: beside the editor's buttons,
+    // or beside the heading for family members (who have no buttons).
+    const searchBox = (
+        <div className="search-action">
+            <img
+                src="/search.svg"
+                alt=""
+            />
+            <input
+                type="search"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Type to search"
+            />
+        </div>
+    );
+
     return (
         <div className="container">
-            <h1>Recipes</h1>
-            <div className="recipe-actions">
-                {isEditor ? (
+            <div className="list-heading">
+                <h1>Recipes</h1>
+                {!isEditor && searchBox}
+            </div>
+            {isEditor && (
+                <div className="recipe-actions">
                     <div className="editor-actions">
                         <Link to="/recipes/new" className="button">+ Add Recipe</Link>
                         <Link to="/stats" className="button button-secondary">Statistics</Link>
                     </div>
-                ) : <div></div>}
-                <div className="search-action">
-                    <img
-                        src="/search.svg"
-                        alt=""
-                    />
-                    <input
-                        type="search"
-                        value={searchText}
-                        onChange={(e) => setSearchText(e.target.value)}
-                        placeholder="Type to search"
-                    />
+                    {searchBox}
                 </div>
-            </div>
+            )}
             {recipes.length === 0 && filteredRecipes.length === 0 && <p>No recipes yet. Coming Soon!</p>}
             {recipes.length > 0 && filteredRecipes.length === 0 && <p>No recipes matching: {searchText}</p>}
 

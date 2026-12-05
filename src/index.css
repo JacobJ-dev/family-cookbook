@@ -230,6 +230,19 @@ main {
     font-weight: 400;
 }
 
+/* "Recipes" + the search box (family members only; the editor's search sits
+   in .recipe-actions). align-items: center lines the box up with the
+   heading's middle; the h1's default margins are equal top and bottom, so
+   they don't push it off-centre. */
+.list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Editor only: her buttons on the left, the search box pushed right. */
 .recipe-actions {
     display: flex;
     justify-content: space-between;
