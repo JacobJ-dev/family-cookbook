@@ -230,6 +230,37 @@ main {
     font-weight: 400;
 }
 
+.recipe-actions {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.search-action {
+    position: relative;
+    display: flex;
+}
+
+.search-action img {
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.search-action input {
+    padding: 0.5rem;
+    padding-left: 30px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--card-bg);
+    color: var(--text);
+    font: inherit;
+    font-family: var(--sans);
+    font-weight: normal;
+}
+
 .recipe-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));

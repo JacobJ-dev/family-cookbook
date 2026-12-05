@@ -10,6 +10,7 @@ export type RecipeSummary = Pick<Tables<'recipes'>, 'id' | 'title' | 'descriptio
 function RecipeListPage() {
     const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [searchText, setSearchText] = useState('');
     const { profile } = useAuth();
     const isEditor = profile?.role === 'editor';
 
@@ -28,19 +29,37 @@ function RecipeListPage() {
 
     if (error) return <p>Error: {error}</p>;
     if (recipes === null) return <p>Loading...</p>;
+
+    const filteredRecipes = recipes.filter((recipe => recipe.title.toLocaleLowerCase().includes(searchText.toLocaleLowerCase())));
+
     return (
         <div className="container">
             <h1>Recipes</h1>
-            {isEditor && (
-                <div className="editor-actions">
-                    <Link to="/recipes/new" className="button">+ Add Recipe</Link>
-                    <Link to="/stats" className="button button-secondary">Statistics</Link>
+            <div className="recipe-actions">
+                {isEditor ? (
+                    <div className="editor-actions">
+                        <Link to="/recipes/new" className="button">+ Add Recipe</Link>
+                        <Link to="/stats" className="button button-secondary">Statistics</Link>
+                    </div>
+                ) : <div></div>}
+                <div className="search-action">
+                    <img
+                        src="/search.svg"
+                        alt=""
+                    />
+                    <input
+                        type="search"
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
+                        placeholder="Type to search"
+                    />
                 </div>
-            )}
-            {recipes.length === 0 && <p>No recipes yet. Coming Soon!</p>}
+            </div>
+            {recipes.length === 0 && filteredRecipes.length === 0 && <p>No recipes yet. Coming Soon!</p>}
+            {recipes.length > 0 && filteredRecipes.length === 0 && <p>No recipes matching: {searchText}</p>}
 
             <ul className="recipe-grid">
-                {recipes.map((recipe) => (
+                {filteredRecipes.map((recipe) => (
                     <li key={recipe.id}>
                         <RecipeCard recipe={recipe}/>
                     </li>
