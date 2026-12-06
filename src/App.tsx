@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
+import { RedirectIfSignedIn } from './auth/RedirectIfSignedIn';
 import { RequireEditor } from './auth/RequireEditor';
 import LoginPage from './pages/LoginPage';
 import RecipeListPage from './pages/RecipeListPage';
@@ -23,7 +24,10 @@ function App() {
             <main>
                 {/* Each <Route> maps a URL to a page. */}
                 <Routes>
-                    <Route path="/login" element={<LoginPage />} />
+                    {/* Signed-in users are sent from here to /. */}
+                    <Route element={<RedirectIfSignedIn />}>
+                        <Route path="/login" element={<LoginPage />} />
+                    </Route>
                     {/* Everything nested here requires being signed in. */}
                     <Route element={<RequireAuth />}>
                         <Route path="/" element={<RecipeListPage />} />
