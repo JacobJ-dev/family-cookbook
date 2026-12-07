@@ -19,6 +19,7 @@ export type Database = {
           id: number
           last_ping: string
         }
+        ComputedFields: never
         Insert: {
           id: number
           last_ping?: string
@@ -33,18 +34,22 @@ export type Database = {
         Row: {
           created_at: string
           display_name: string
+          has_chosen_name: boolean
           id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
+          has_chosen_name?: boolean
           id: string
           role?: string
         }
         Update: {
           created_at?: string
           display_name?: string
+          has_chosen_name?: boolean
           id?: string
           role?: string
         }
@@ -57,6 +62,7 @@ export type Database = {
           recipe_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           kind: string
@@ -110,6 +116,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           cook_minutes?: number | null
@@ -162,6 +169,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -215,12 +223,13 @@ export type Database = {
           title: string | null
           want_to_try_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
-      is_editor: { Args: never; Returns: boolean }
-      keep_alive: { Args: never; Returns: string }
+      is_editor: { Args: Record<PropertyKey, never>; Returns: boolean }
+      keep_alive: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never

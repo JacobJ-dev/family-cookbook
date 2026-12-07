@@ -32,8 +32,6 @@ function RecipeListPage() {
 
     const filteredRecipes = recipes.filter((recipe => recipe.title.toLocaleLowerCase().includes(searchText.toLocaleLowerCase())));
 
-    // Written once, shown in one of two places: beside the editor's buttons,
-    // or beside the heading for family members (who have no buttons).
     const searchBox = (
         <div className="search-action">
             <img
