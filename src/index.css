@@ -346,6 +346,14 @@ main {
 
 /* ===== 6. Recipe detail page ===== */
 
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 5px;
+    margin: 0px;
+}
+
 .recipe-page {
     display: flex;
     flex-direction: column;

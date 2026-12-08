@@ -51,12 +51,22 @@ function RecipeDetailPage() {
         return () => { ignore = true; };
     }, [photoPath]);
 
-    if (error) return <p>Error: {error}</p>;
-    if (!loadingDone) return <p>Loading...</p>;
-    if (recipe === null) return <p>No recipe found for: {id}</p>;
+    const backLink = (
+        <Link to="/" className="back-link">
+            <img src="/arrow-left.svg" alt=""/>
+            <span>All recipes</span>
+        </Link>
+    );
+
+    // Each early return keeps the back link, so a broken or missing recipe isn't a dead end.
+    // <>...</> (a fragment) groups the two without adding an element to the page.
+    if (error) return <>{backLink}<p>Error: {error}</p></>;
+    if (!loadingDone) return <>{backLink}<p>Loading...</p></>;
+    if (recipe === null) return <>{backLink}<p>No recipe found for: {id}</p></>;
 
     return (
         <div className="container recipe-page">
+            {backLink}
             <section className="recipe-top">
                 <div className="recipe-heading">
                     <h1 className="recipe-title">{recipe.title}</h1>
