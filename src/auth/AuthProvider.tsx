@@ -48,6 +48,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, [userId]);
 
+    // This function is for refreshing the profile of a user, it is called whenever the display name of a user is changed.
+    // Effect 2 isn't able to complete this as the dependency array means it is only recalled on user id change, when the display name changes the user id still stays the same
+    async function refreshProfile() {
+        // user id may be null if there is no one signed in. Stop here as there is no profile to fetch from the system currently
+        if (!userId) return;
+
+        // await makes this function pause at this line untl the database answers
+        const { data, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', userId)
+            .single();
+
+        // This ensures that if error, the old profile isn't overwritten
+        if (error){
+            console.error('Could not load profile:', error.message);
+            return;
+        }
+        // AuthProvider state is changed so rerender, this now rerenders with a value object having has_chosen_name = true.
+        // RequireName runs the check again, since there is a name, user is sent to recipe home page.
+        setProfile(data);
+    }
+
     const value = {
         session,
         // Only hand out a profile that belongs to the current user. After sign-out
@@ -59,6 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // Clears the stored session; onAuthStateChange then fires with null.
             await supabase.auth.signOut();
         },
+        // This is here so it can be desturctured and called within other files
+        refreshProfile,
     };
 
     return <AuthContext value={value}>{children}</AuthContext>;

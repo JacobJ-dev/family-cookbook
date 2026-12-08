@@ -3,7 +3,7 @@
  *   1. Variables and base
  *   2. Site layout: header, main, footer
  *   3. Buttons (shared)
- *   4. Login page
+ *   4. Login page + welcome page (choose your name)
  *   5. Recipe list page
  *   6. Recipe detail page
  *   7. Reviews (on the detail page)
@@ -157,40 +157,50 @@ main {
     gap: 10px;
 }
 
-/* ===== 4. Login page ===== */
+/* ===== 4. Login page + welcome page (choose your name) ===== */
 
-/* One centred white card, like the other cards on the site. */
+/* WelcomePage.tsx reuses these classes on purpose, so the two first screens match. */
+
+/* Spacing follows one pattern: 8px inside a group (heading + text, label + box),
+   24px between groups and around the edges. 32px padding on desktop (section 11). */
+
+/* One centred white card, like the other cards on the site, sized to its content. */
 .welcome-card {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    max-width: 640px;
+    gap: 24px;
+    max-width: 440px;
     margin: 0 auto;
-    padding: 12px;
+    padding: 24px;
     background-color: var(--card-bg);
     border-radius: 8px;
     box-shadow: var(--card-shadow);
 }
 
-.welcome-card h2 {
-    margin: 0px;
+/* Remove the browser's default margins, so only the gaps set here make space. */
+.welcome-card h1,
+.welcome-card h2,
+.welcome-card p {
+    margin: 0;
 }
 
 .welcome-heading {
-    margin-bottom: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .welcome-form {
     display: flex;
     flex-direction: column;
-    gap: 25px;
+    gap: 24px;
 }
 
 /* Label above the box (as on the edit page), so neither squeezes the other on a phone. */
 .welcome-field {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 8px;
 }
 
 /* Playfair looks smaller than Inter at the same size, so the label gets a bit more. */
@@ -755,6 +765,11 @@ main {
 @media (min-width: 768px) {
     .app-header a {
         font-size: 2.8125rem;
+    }
+
+    /* Login + welcome pages: a little more room around the edges on a big screen. */
+    .welcome-card {
+        padding: 32px;
     }
 
     .recipe-top {

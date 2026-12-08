@@ -11,6 +11,7 @@ export type AuthState = {
     profile: Profile | null; // their display_name and role
     loading: boolean; // true until we know who (if anyone) is signed in
     signOut: () => Promise<void>;
+    refreshProfile: () => Promise<void>;
 };
 
 // Context is React's way to share a value with every component below a
