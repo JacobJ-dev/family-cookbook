@@ -306,7 +306,7 @@ main {
     transition: 150ms ease;
 }
 
-.recipe-card h2,
+.recipe-card h3,
 .recipe-card p {
     margin: 0;
 }

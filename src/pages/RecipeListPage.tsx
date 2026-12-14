@@ -32,6 +32,35 @@ function RecipeListPage() {
 
     const filteredRecipes = recipes.filter((recipe => recipe.title.toLocaleLowerCase().includes(searchText.toLocaleLowerCase())));
 
+    const groups: { category: string; recipes: RecipeSummary[] }[] = [];
+
+    // Assigning recipes to the category groups
+    for (let i = 0; i < filteredRecipes.length; i++) {
+        const recipe = filteredRecipes[i];
+        const categoryName = recipe.category ?? 'Other';
+
+        const existingGroup = groups.find((group) => group.category === categoryName);
+
+        if (existingGroup) {
+            existingGroup.recipes.push(recipe);
+        } else {
+            groups.push({
+                category: categoryName,
+                recipes: [recipe],
+            });
+        }
+    }
+
+    const sortedGroups = groups.toSorted((a, b) => {
+        const aCategory = a.category;
+        const bCategory = b.category;
+
+        if (aCategory === 'Other' && bCategory !== 'Other') return 1;
+        if (aCategory !== 'Other' && bCategory === 'Other') return -1;
+
+        return aCategory.localeCompare(bCategory);
+    });
+
     const searchBox = (
         <div className="search-action">
             <img
@@ -65,13 +94,18 @@ function RecipeListPage() {
             {recipes.length === 0 && filteredRecipes.length === 0 && <p>No recipes yet. Coming Soon!</p>}
             {recipes.length > 0 && filteredRecipes.length === 0 && <p>No recipes matching: {searchText}</p>}
 
-            <ul className="recipe-grid">
-                {filteredRecipes.map((recipe) => (
-                    <li key={recipe.id}>
-                        <RecipeCard recipe={recipe}/>
-                    </li>
-                ))}
-            </ul>
+            {sortedGroups.map((recipeGroup) => (
+                <section key={recipeGroup.category} className="recipe-group">
+                    <h2 className="recipe-group-heading">{recipeGroup.category}</h2>
+                    <ul className="recipe-grid">
+                        {recipeGroup.recipes.map((recipe) => (
+                            <li key={recipe.id}>
+                                <RecipeCard recipe={recipe}/>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))}
         </div>
     );
 }

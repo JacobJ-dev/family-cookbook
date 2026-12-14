@@ -49,18 +49,29 @@ function toForm(recipe: Tables<'recipes'>): RecipeForm {
 
 // Form → what we send to the database. Blank boxes save as null, not '' or 0,
 // so "not filled in" stays different from "0 minutes".
-function toRow(form: RecipeForm): TablesInsert<'recipes'> {
+function toRow(form: RecipeForm, categories: string[]): TablesInsert<'recipes'> {
     return {
         title: form.title.trim(),
         description: textOrNull(form.description),
         story: textOrNull(form.story),
-        category: textOrNull(form.category),
+        category: saveCategory(form.category, categories),
         servings: numberOrNull(form.servings),
         prep_minutes: numberOrNull(form.prep_minutes),
         cook_minutes: numberOrNull(form.cook_minutes),
         ingredients: saveStringList(form.ingredients),
         steps: saveStringList(form.steps),
     };
+}
+
+// Reuse an existing category's spelling when it matches ignoring case, so
+// "desserts " saves as "Desserts" instead of starting a second heading.
+// Anything new is saved as typed (trimmed).
+function saveCategory(value: string, categories: string[]): string | null {
+    const typed = textOrNull(value);
+    if (typed === null) return null;
+
+    const existing = categories.find((category) => category.toLowerCase() === typed.toLowerCase());
+    return existing ?? typed;
 }
 
 // One-item-per-line text → array: tidy each line, then drop the blank ones.
@@ -101,6 +112,8 @@ function RecipeEditPage() {
     // (the question + two buttons), deleting (buttons disabled), error.
     const [deleteStatus, setDeleteStatus] = useState<'closed' | 'confirming' | 'deleting' | 'error'>('closed');
 
+    const [categories, setCategories] = useState<string[]>([]);
+
     // Edit mode: load the recipe and fill the form with it.
     useEffect(() => {
         if (!id) return;
@@ -122,6 +135,27 @@ function RecipeEditPage() {
         return () => { ignore = true; };
     }, [id]);
 
+    useEffect(() => {
+        let ignore = false;
+        supabase.from('recipes')
+            .select('category')
+            .then(({ data, error }) => {
+                if (ignore) return;
+                if (error) console.error(error.message);
+                else {
+                    const names = data
+                        .map((row) => row.category)
+                        .filter((category) => category !== null);
+
+                    // Remove duplicates
+                    const unique = [...new Set(names)];
+                    const sorted = unique.toSorted((a, b) => a.localeCompare(b));
+                    setCategories(sorted);
+                }
+            });
+        return () => { ignore = true; };
+    }, []);
+
     // Copy the form and change one field. The (prev) => ... form always starts
     // from the latest state, even if React hasn't re-rendered yet.
     function setField(field: keyof RecipeForm, value: string) {
@@ -141,7 +175,7 @@ function RecipeEditPage() {
         setSaving(true);
         setSaveError(null);
 
-        const row = toRow(form);
+        const row = toRow(form, categories);
         // .select('id').single() asks for the saved row back. For an insert
         // that's how we learn the new id. For an update it also catches the
         // silent RLS case: zero rows updated makes .single() return an error.
@@ -292,11 +326,12 @@ function RecipeEditPage() {
 
                 <label>
                     Category
-                    <input
-                        value={form.category}
-                        onChange={(e) => setField('category', e.target.value)}
-                        placeholder="e.g. Mains, Desserts"
-                    />
+                    <input list="category-options" value={form.category} onChange={(e) => setField('category', e.target.value)} placeholder="e.g. Mains, Desserts"/>
+                    <datalist id="category-options">
+                        {categories.map((category) => (
+                            <option value={category} key={category}/>
+                        ))}
+                    </datalist>
                 </label>
 
                 {/* type="number" + min/step: the browser blocks negatives and

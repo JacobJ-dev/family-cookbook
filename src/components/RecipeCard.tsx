@@ -25,7 +25,7 @@ export default function RecipeCard({ recipe }: { recipe: RecipeSummary}){
         <Link className="recipe-card" to={`/recipes/${recipe.id}`}>
             {photoUrl === null ? <div className="recipe-card-placeholder"></div> : <img src={photoUrl} alt={recipe.title} className="recipe-card-photo" loading="lazy" decoding="async"/>}
             <div className="recipe-card-heading">
-                <h2 className="recipe-card-title">{recipe.title}</h2>
+                <h3 className="recipe-card-title">{recipe.title}</h3>
                 {recipe.category && <p className="recipe-card-category">{recipe.category}</p>}
             </div>
             {recipe.description && <p className="recipe-card-description">{recipe.description}</p>}
