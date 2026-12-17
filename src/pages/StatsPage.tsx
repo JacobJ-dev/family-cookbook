@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router';
 import type { Tables } from '../lib/database.types';
 import { supabase } from '../lib/supabase';
+import StatCard from '../components/StatCard';
 
 type StatsRow = Tables<'recipe_stats'>;
 
@@ -31,25 +32,11 @@ export default function StatsPage() {
         return () => { ignore = true; };
     }, []);
 
-    function setColumn(header: keyof StatsRow) {
-        if (sortColumn === header) {
-            setIsAscending((prev) => !prev);
-            return;
-        }
-        setSortColumn(header);
-        if (header === 'title') {
+    function setColumn(e: ChangeEvent<HTMLSelectElement>) {
+        setSortColumn(e.target.value as keyof StatsRow);
+        if(e.target.value === 'title'){
             setIsAscending(true);
-            return;
         }
-
-        setIsAscending(false);
-    }
-
-    function displayColumnInfo(header: keyof StatsRow): string{
-        if (sortColumn === header) {
-            return isAscending ? '▲' : '▼';
-        }
-        return "";
     }
 
     if (error) return <p>Error loading stats: {error}</p>;
@@ -79,34 +66,51 @@ export default function StatsPage() {
         return compareValue;
     });
 
+    const backLink = (
+        <Link to="/" className="back-link">
+            <img src="/arrow-left.svg" alt=""/>
+            <span>Back to Recipes</span>
+        </Link>
+    );
+
+    // The icon depends only on the direction; the words also depend on the column.
+    const directionIcon = isAscending ? '/arrow-down-narrow-wide.svg' : '/arrow-down-wide-narrow.svg';
+    let directionLabel = isAscending ? 'Lowest' : 'Highest';
+    if (sortColumn === 'title') {
+        directionLabel = isAscending ? 'A-Z' : 'Z-A';
+    }
+
     return (
         <div className="container">
             <h1>Statistics</h1>
+            {backLink}
             {rows.length === 0 && <p>No recipes yet.</p>}
 
-            <table className="stats-table">
-                <thead>
-                    <tr>
-                        <th><button type="button" onClick={() => setColumn('title')}>Recipe {displayColumnInfo('title')}</button></th>
-                        <th><button type="button" onClick={() => setColumn('avg_rating')}>Average rating {displayColumnInfo('avg_rating')}</button></th>
-                        <th><button type="button" onClick={() => setColumn('review_count')}>Reviews {displayColumnInfo('review_count')}</button></th>
-                        <th><button type="button" onClick={() => setColumn('favorite_count')}>Favourites {displayColumnInfo('favorite_count')}</button></th>
-                        <th><button type="button" onClick={() => setColumn('want_to_try_count')}>Want to try {displayColumnInfo('want_to_try_count')}</button></th>
-                    </tr>
-                </thead>
-                <tbody>
+            <div className='sort-controls'>
+                <p>Sort by</p>
+                <select name='sort' id="sort-select" value={sortColumn} onChange={setColumn}>
+                    <option value={'title'}>Title</option>
+                    <option value={'avg_rating'}>Average Rating</option>
+                    <option value={'review_count'}>Review Count</option>
+                    <option value={'favorite_count'}>Favourites</option>
+                    <option value={'want_to_try_count'}>Want To Try</option>
+                </select>
+                {/* A button may only hold inline content, so <span>s, not <div>/<p>. */}
+                <button type="button" className='button button-secondary sort-direction' onClick={() => setIsAscending(prev => !prev)}>
+                    <img src={directionIcon} alt=''/>
+                    <span>{directionLabel}</span>
+                </button>
+            </div>
+
+            <div className='stats-cards-holder'>
+                <ul className='stats-grid'>
                     {sortedRows.map((row) => (
-                        <tr key={row.recipe_id}>
-                            <td><Link to={`/recipes/${row.recipe_id}`}>{row.title}</Link></td>
-                            {/* No reviews yet: show a dash, not 0, because nobody rated it 0. */}
-                            <td>{row.avg_rating ?? '–'}</td>
-                            <td>{row.review_count ?? 0}</td>
-                            <td>{row.favorite_count ?? 0}</td>
-                            <td>{row.want_to_try_count ?? 0}</td>
-                        </tr>
+                        <li key={row.recipe_id}>
+                            <StatCard stats={row}/>
+                        </li>
                     ))}
-                </tbody>
-            </table>
+                </ul>
+            </div>
         </div>
     );
 }
