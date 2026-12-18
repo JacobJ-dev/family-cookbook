@@ -82,6 +82,17 @@ export default function StatsPage() {
         directionLabel = isAscending ? 'A-Z' : 'Z-A';
     }
 
+    // One header label. The sorted column's label turns olive and shows the direction icon.
+    function columnHeader(column: keyof StatsRow, label: string, className: string) {
+        const isActive = column === sortColumn;
+        return (
+            <span className={isActive ? `${className} stats-header-active` : className}>
+                {label}
+                {isActive && <img src={directionIcon} alt=''/>}
+            </span>
+        );
+    }
+
     return (
         <div className="container">
             <h2 className='stat-header'>Statistics</h2>
@@ -105,10 +116,20 @@ export default function StatsPage() {
             </div>
 
             <div className='stats-cards-holder'>
+                <div className='stats-columns'>
+                    <span className='stats-rank-header'></span>
+                    {columnHeader('avg_rating', 'Rating', 'stats-rating-header')}
+                    {columnHeader('title', 'Recipe', 'stats-recipe-header')}
+                    <div className="stats-holder-header">
+                        {columnHeader('review_count', 'Reviews', 'stats-reviews-header')}
+                        {columnHeader('favorite_count', 'Favourites', 'stats-favorites-header')}
+                        {columnHeader('want_to_try_count', 'Want to Try', 'stats-want-to-try-header')}
+                    </div>
+                </div>
                 <ul className='stats-grid'>
-                    {sortedRows.map((row) => (
+                    {sortedRows.map((row, index) => (
                         <li key={row.recipe_id}>
-                            <StatCard stats={row}/>
+                            <StatCard stats={row} rank={index + 1}/>
                         </li>
                     ))}
                 </ul>

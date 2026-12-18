@@ -822,6 +822,10 @@ main {
     color: var(--text-muted);
 }
 
+.stats-columns, .stat-rank {
+    display: none;
+}
+
 /* ===== 10. Hover and press states ===== */
 
 /* Hover only on devices that really hover (mouse), so phones don't get a "stuck" hover. */
@@ -1022,6 +1026,89 @@ main {
         grid-column: 3;
         justify-self: end;
     }
+
+    .stats-columns {
+        display: flex;
+        gap: 20px;
+        padding: 15px;
+    }
+
+    .stat-rank {
+        display: block;
+        width: 25px;
+        text-align: center;
+        font-size: 1.5rem;
+    }
+
+    .stat-word {
+        display: none;
+    }
+
+    .stat-card .recipe-info {
+        flex: 1;
+        display: flex;
+        align-self: stretch;
+        align-items: center;
+    }
+
+    .stat-card {
+        align-items: center;
+    }
+
+    .stat-card .recipe-info h3 {
+        font-size: 1.6rem;
+        margin: 0;
+        flex: 1;
+    }
+
+    .stats-holder p {
+        width: 125px;
+        text-align: center;
+        font-size: 1rem;
+    }
+
+    .stats-columns {
+        padding-bottom: 0;
+    }
+
+    .stats-rank-header {
+        width: 25px;
+    }
+
+    .stats-rating-header {
+        width: 64px;
+    }
+
+    .stats-recipe-header {
+        flex: 1;
+    }
+
+    .stats-holder-header {
+        display: flex;
+        gap: 10px;
+    }
+
+    .stats-holder-header span {
+        width: 125px;
+        text-align: center;
+    }
+
+    /* The sorted column's label (StatsPage's columnHeader): olive, with the direction icon.
+       The icon is already olive (its stroke is set in the SVG file).
+       nowrap keeps the icon beside the word: "Rating" + icon is a little wider than its
+       64px slot, so it spills a few px into the 20px gap instead of dropping a line. */
+    .stats-header-active {
+        color: var(--accent);
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .stats-header-active img {
+        height: 1em;
+        margin-left: 4px;
+        vertical-align: middle;
+    }
+
 }
 
 .recipe-delete-card {
