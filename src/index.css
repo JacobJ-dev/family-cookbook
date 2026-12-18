@@ -703,22 +703,123 @@ main {
 
 /* ===== 9. Statistics page ===== */
 
-/* One row per recipe, numbers right-aligned so they line up. */
-.stats-table {
-    width: 100%;
-    border-collapse: collapse;
+/* Page order: heading, sort row, then one card per recipe.
+   Font sizes are in rem (16px = 1rem) so her phone's text-size setting scales them. */
+
+.stat-header {
+    font-size: 2rem;
+    margin-top: 0;
 }
 
-.stats-table th,
-.stats-table td {
-    padding: 0.5rem;
-    border-bottom: 1px solid var(--border);
-    text-align: right;
+/* --- Sort row: "Sort by" label, column dropdown, direction button --- */
+
+.sort-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
 }
 
-.stats-table th:first-child,
-.stats-table td:first-child {
-    text-align: left;
+/* Looks like an input (white, grey border), so it reads differently from the
+   olive direction button. align-self: stretch makes it exactly as tall as the
+   button, whatever height the browser would give a <select> on its own. */
+.sort-select {
+    align-self: stretch;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--text);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: 150ms ease;
+}
+
+/* The direction button (used with .button .button-secondary): icon + label side by side. */
+.sort-direction {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sort-direction img {
+    width: 18px;
+    height: 18px;
+}
+
+/* --- Card list --- */
+
+.stats-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0;
+    list-style-type: none;
+}
+
+/* The whole card is the link (StatCard), so no underline. */
+.stat-link {
+    text-decoration: none;
+}
+
+/* Rating box on the left, title + counts on the right. */
+.stat-card {
+    display: flex;
+    gap: 20px;
+    padding: 15px;
+    border-radius: 8px;
+    background-color: var(--card-bg);
+    box-shadow: var(--card-shadow);
+}
+
+/* --- Left: the rating box --- */
+
+/* Fixed width, so every title starts on the same line, rated or not. */
+.rating-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 64px;
+}
+
+.rating-display {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 0;
+    color: var(--text);
+}
+
+.stat-card .star-rating {
+    font-size: 0.75rem;
+}
+
+/* margin: 0 removes the <p>'s default margins, which made unrated cards taller. */
+.no-rating-display {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+/* --- Right: title and counts --- */
+
+.stat-card .recipe-info h3 {
+    margin-bottom: 0;
+    font-size: 1.25rem;
+    color: var(--text);
+}
+
+/* wrap: at large text sizes the three counts move onto a second line
+   instead of running off the card. */
+.stats-holder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.stats-holder p {
+    font-size: 0.75rem;
+    color: var(--text-muted);
 }
 
 /* ===== 10. Hover and press states ===== */
@@ -732,6 +833,10 @@ main {
 
     .button-secondary:hover {
         background-color: var(--placeholder);
+    }
+
+    .sort-select:hover {
+        border-color: var(--accent);
     }
 
     /* Without this, .button:hover would turn the red button olive. */

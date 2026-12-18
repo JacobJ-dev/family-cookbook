@@ -36,6 +36,8 @@ export default function StatsPage() {
         setSortColumn(e.target.value as keyof StatsRow);
         if(e.target.value === 'title'){
             setIsAscending(true);
+        } else {
+            setIsAscending(false);
         }
     }
 
@@ -82,13 +84,13 @@ export default function StatsPage() {
 
     return (
         <div className="container">
-            <h1>Statistics</h1>
+            <h2 className='stat-header'>Statistics</h2>
             {backLink}
             {rows.length === 0 && <p>No recipes yet.</p>}
 
             <div className='sort-controls'>
-                <p>Sort by</p>
-                <select name='sort' id="sort-select" value={sortColumn} onChange={setColumn}>
+                <label htmlFor="sort-select">Sort by</label>
+                <select className='sort-select' name='sort' id="sort-select" value={sortColumn} onChange={setColumn}>
                     <option value={'title'}>Title</option>
                     <option value={'avg_rating'}>Average Rating</option>
                     <option value={'review_count'}>Review Count</option>
