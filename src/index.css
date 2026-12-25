@@ -102,7 +102,9 @@ main {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    padding: 0px 16px;
+    /* 64px at the bottom: Netlify's free-plan badge is fixed to the corner of the
+       screen and 64px tall, so this lets the footer scroll clear of it. */
+    padding: 0px 16px 64px;
 }
 
 /* 100% wide, so it always wraps onto its own line and centres there,
