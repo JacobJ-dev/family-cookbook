@@ -100,8 +100,24 @@ main {
     max-width: 1200px;
     margin: 0 auto;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     padding: 0px 16px;
+}
+
+/* 100% wide, so it always wraps onto its own line and centres there,
+   with or without the signed-in row above it. */
+.footer-contact {
+    flex-basis: 100%;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    /* Lets a long address break instead of overflowing with large text. */
+    overflow-wrap: anywhere;
+}
+
+.footer-contact a {
+    color: var(--accent);
 }
 
 .signed-user {

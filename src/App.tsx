@@ -10,6 +10,9 @@ import StatsPage from './pages/StatsPage';
 import { useAuth } from './auth/authContext';
 import { RequireName } from './auth/RequireName';
 
+// Shown in the footer on every page, signed in or not.
+const CONTACT_EMAIL = 'deanlicious.recipes@gmail.com';
+
 function App() {
     const { profile, signOut } = useAuth();
 
@@ -45,14 +48,20 @@ function App() {
                     <Route path="*" element={<p>Page not found.</p>} />
                 </Routes>
             </main>
-            {/* Hidden until a name is chosen: the welcome page asks for one, so
-                "Signed in as <old name>" under it would be confusing. */}
-            {profile?.has_chosen_name && (
-                <footer className='app-footer'>
-                    <p className='signed-user'>Signed in as {profile.display_name}</p>
-                    <button onClick={signOut} className='signout-button'>Sign Out</button>
-                </footer>
-            )}
+            <footer className='app-footer'>
+                {/* Hidden until a name is chosen: the welcome page asks for one, so
+                    "Signed in as <old name>" under it would be confusing. */}
+                {profile?.has_chosen_name && (
+                    <>
+                        <p className='signed-user'>Signed in as {profile.display_name}</p>
+                        <button onClick={signOut} className='signout-button'>Sign Out</button>
+                    </>
+                )}
+                {/* Always shown, so someone who can't sign in can still ask for help. */}
+                <p className='footer-contact'>
+                    Contact Us: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                </p>
+            </footer>
         </>
     );
 }
